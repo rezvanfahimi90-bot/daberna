@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#176b4d">
+<title>حسابداری عوارض کشاورزی</title>
+<style>
+:root{--green:#176b4d;--bg:#f3f6f4;--card:#fff;--text:#17231d;--muted:#66756c;--line:#dce6df;--red:#b42318;--gold:#a15c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-size:14px}
+header{background:var(--green);color:white;padding:18px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+header h1{font-size:18px;margin:0 0 5px}header small{opacity:.9}
+nav{display:flex;gap:6px;overflow:auto;padding:9px;background:#e6eee9;position:sticky;top:74px;z-index:4}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#fff;color:var(--green);font-weight:bold}
+nav button.active{background:var(--green);color:white}
+main{padding:12px;max-width:900px;margin:auto}.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin:0 0 12px;box-shadow:0 2px 5px #102a1b08}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:12px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-size:17px;margin-top:7px;overflow-wrap:anywhere}.stat span{color:var(--muted);font-size:12px}
+label{display:block;margin:10px 0 5px;color:#405047;font-weight:bold;font-size:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8cf;border-radius:9px;background:white;font:inherit;color:var(--text)}
+textarea{min-height:65px}button{cursor:pointer;font:inherit}
+.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--green);color:white;font-weight:bold;margin-top:10px}
+.btn.secondary{background:#e8f0eb;color:var(--green)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.small{padding:7px 9px;margin:3px;font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hint{font-size:12px;color:var(--muted);line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:540px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th{background:#f0f5f1}
+.tablewrap{overflow:auto} .badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#e8f0eb;color:var(--green);font-size:11px}.badge.wait{background:#fff4db;color:var(--gold)}.badge.no{background:#ffefee;color:var(--red)}
+.actions{white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:20px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}nav{top:73px}header{padding:15px}}
+@media print{header,nav,.no-print,form,.btn{display:none!important}body{background:white}.page{display:none!important}.page.active{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><h1>سامانه حسابداری عوارض کشاورزی</h1><small>نسخه آفلاین — اطلاعات روی همین گوشی ذخیره می‌شود</small></header>
+<nav class="no-print">
+<button class="active" data-page="dashboard">داشبورد</button><button data-page="farmers">کشاورزان</button><button data-page="receipts">دریافت عوارض</button><button data-page="income">ثبت درآمد</button><button data-page="expenses">هزینه‌ها</button><button data-page="reports">گزارش‌ها</button><button data-page="settings">تنظیمات و پشتیبان</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<div class="card"><h2>خلاصه وضعیت صندوق</h2><div class="grid">
+<div class="stat"><span>کل عوارض ثبت‌شده</span><b id="sIncome">۰</b></div>
+<div class="stat"><span>کل دریافتی</span><b id="sReceived">۰</b></div>
+<div class="stat"><span>کل هزینه‌ها</span><b id="sExpense">۰</b></div>
+<div class="stat"><span>مانده بانک و صندوق</span><b id="sBalance">۰</b></div>
+<div class="stat"><span>مطالبات باقی‌مانده</span><b id="sDebt">۰</b></div>
+<div class="stat"><span>تعداد کشاورزان</span><b id="sFarmers">۰</b></div>
+</div></div>
+<div class="card"><h2>آخرین عملیات</h2><div id="recent" class="empty">هنوز عملیاتی ثبت نشده است.</div></div>
+<div class="card hint">راهنما: ابتدا کشاورز را ثبت کنید؛ سپس عوارض او را در بخش «دریافت عوارض» ثبت کنید. ثبت بدهی، درآمد را شناسایی می‌کند؛ هنگام وصول فقط مطالبات تسویه می‌شود و درآمد دوباره ثبت نخواهد شد.</div>
+</section>
+
+<section id="farmers" class="page">
+<div class="card"><h2>ثبت کشاورز / زمین</h2><form id="farmerForm">
+<input type="hidden" id="farmerId">
+<label>نام و نام خانوادگی</label><input id="fName" required>
+<div class="row"><div><label>شماره تماس (اختیاری)</label><input id="fPhone" inputmode="tel"></div><div><label>متراژ زمین (مترمربع)</label><input id="fArea" type="number" min="0" required></div></div>
+<label>نوع کشاورز</label><select id="fType"><option value="local">بومی</option><option value="local_nonresident">بومی غیرساکن</option><option value="nonlocal_nonresident">غیربومی غیرساکن</option></select>
+<label>توضیحات (اختیاری)</label><textarea id="fNote"></textarea>
+<button class="btn" type="submit">ذخیره کشاورز</button><button class="btn secondary" type="button" onclick="resetFarmer()">پاک کردن فرم</button>
+</form><p class="hint" id="rateHint"></p></div>
+<div class="card"><h2>فهرست کشاورزان و مانده بدهی</h2><div class="tablewrap"><table><thead><tr><th>نام</th><th>متراژ</th><th>عوارض</th><th>پرداختی</th><th>مانده</th><th>عملیات</th></tr></thead><tbody id="farmerRows"></tbody></table></div></div>
+</section>
+
+<section id="receipts" class="page">
+<div class="card"><h2>ثبت عوارض / بدهی کشاورز</h2><form id="chargeForm">
+<label>کشاورز</label><select id="chargeFarmer" required></select>
+<div class="row"><div><label>مبلغ عوارض (تومان)</label><input id="chargeAmount" type="number" min="0" required></div><div><label>تاریخ ثبت</label><input id="chargeDate" type="date" required></div></div>
+<label>شماره قبض / توضیحات</label><input id="chargeRef">
+<button class="btn">ثبت بدهی و درآمد</button>
+</form><p class="hint">مبلغ به‌صورت خودکار از روی متراژ و نرخ تنظیم‌شده محاسبه می‌شود؛ در صورت نیاز می‌توانید آن را اصلاح کنید.</p></div>
+<div class="card"><h2>ثبت وصول وجه</h2><form id="receiptForm">
+<label>کشاورز</label><select id="receiptFarmer" required></select>
+<div class="row"><div><label>مبلغ دریافتی (تومان)</label><input id="receiptAmount" type="number" min="1" required></div><div><label>تاریخ دریافت</label><input id="receiptDate" type="date" required></div></div>
+<div class="row"><div><label>محل واریز</label><select id="receiptAccount"><option value="bank">بانک</option><option value="cash">صندوق</option></select></div><div><label>شماره رسید</label><input id="receiptRef"></div></div>
+<button class="btn">ثبت دریافت</button>
+</form></div>
+<div class="card"><h2>سوابق عوارض و دریافت‌ها</h2><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>کشاورز</th><th>نوع</th><th>مبلغ</th><th>حساب/شماره</th></tr></thead><tbody id="receiptRows"></tbody></table></div></div>
+</section>
+
+<section id="income" class="page">
+<div class="card"><h2>ثبت درآمدهای متفرقه</h2><form id="incomeForm">
+<label>شرح درآمد</label><input id="iDesc" required placeholder="مثلاً کمک مردمی، اجاره، فروش یا سایر درآمدها">
+<div class="row"><div><label>مبلغ درآمد (تومان)</label><input id="iAmount" type="number" min="1" required></div><div><label>تاریخ دریافت</label><input id="iDate" type="date" required></div></div>
+<div class="row"><div><label>واریز به</label><select id="iAccount"><option value="bank">بانک</option><option value="cash">صندوق</option></select></div><div><label>شماره سند / رسید</label><input id="iRef"></div></div>
+<label>توضیحات (اختیاری)</label><textarea id="iNote"></textarea>
+<button class="btn">ثبت درآمد</button>
+</form><p class="hint">این بخش برای درآمدهایی غیر از عوارض کشاورزان است. درآمد عوارض را از بخش «ثبت عوارض» ثبت کنید تا دوباره‌شماری نشود. درآمد ثبت‌شده به موجودی بانک یا صندوق اضافه می‌شود.</p></div>
+<div class="card"><h2>فهرست درآمدها</h2><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>شرح</th><th>مبلغ</th><th>حساب</th><th>سند / توضیحات</th><th>عملیات</th></tr></thead><tbody id="incomeRows"></tbody></table></div></div>
+</section>
+
+<section id="expenses" class="page">
+<div class="card"><h2>ثبت هزینه</h2><form id="expenseForm">
+<label>شرح هزینه</label><input id="eDesc" required placeholder="مثلاً تعمیر موتور آب‌کشی">
+<div class="row"><div><label>گروه هزینه</label><select id="eCategory"><option>جاده‌های کشاورزی</option><option>امور کشاورزی</option><option>تعمیر موتورهای آب‌کشی</option><option>نگهداری مجموعه</option><option>حقوق و دستمزد</option><option>سایر</option></select></div><div><label>مبلغ (تومان)</label><input id="eAmount" type="number" min="1" required></div></div>
+<div class="row"><div><label>تاریخ پرداخت</label><input id="eDate" type="date" required></div><div><label>پرداخت از</label><select id="eAccount"><option value="bank">بانک</option><option value="cash">صندوق</option></select></div></div>
+<label>شماره سند / توضیحات</label><input id="eRef">
+<label>وضعیت تأیید مدیر مالی</label><select id="eApproval"><option value="approved">تأیید شده</option><option value="pending">در انتظار تأیید</option></select>
+<button class="btn">ثبت هزینه</button>
+</form><p class="hint">هزینه‌های «در انتظار تأیید» در مانده بانک و صندوق محاسبه نمی‌شوند. این نسخه ثبت وضعیت تأیید را نگه می‌دارد؛ امضای دیجیتال یا احراز هویت بانکی ندارد.</p></div>
+<div class="card"><h2>فهرست هزینه‌ها</h2><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>شرح</th><th>گروه</th><th>مبلغ</th><th>حساب</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="page">
+<div class="card"><h2>گزارش‌گیری</h2><div class="row"><div><label>از تاریخ</label><input id="fromDate" type="date"></div><div><label>تا تاریخ</label><input id="toDate" type="date"></div></div><button class="btn" onclick="renderReport()">نمایش گزارش</button><button class="btn secondary" onclick="window.print()">چاپ گزارش</button>
+<div id="reportResult" class="hint" style="margin-top:12px">بازه دلخواه را انتخاب کنید.</div></div>
+<div class="card"><h2>مانده حساب‌ها</h2><div class="grid"><div class="stat"><span>بانک</span><b id="bankBal">۰</b></div><div class="stat"><span>صندوق</span><b id="cashBal">۰</b></div></div></div>
+</section>
+
+<section id="settings" class="page">
+<div class="card"><h2>تنظیم نرخ عوارض هر گروه</h2><p class="hint">مبنای محاسبه برای هر ۱۰٬۰۰۰ مترمربع است. نرخ هر گروه را می‌توانید تغییر دهید.</p>
+<label>بومی — تومان برای هر ۱۰٬۰۰۰ مترمربع</label><input id="rateLocal" type="number" min="0">
+<label>بومی غیرساکن — تومان برای هر ۱۰٬۰۰۰ مترمربع</label><input id="rateLocalNonresident" type="number" min="0">
+<label>غیربومی غیرساکن — تومان برای هر ۱۰٬۰۰۰ مترمربع</label><input id="rateNonlocalNonresident" type="number" min="0">
+<button class="btn" onclick="saveRate()">ذخیره نرخ‌ها</button></div>
+<div class="card"><h2>پشتیبان‌گیری و بازیابی</h2><p class="hint">برای جلوگیری از پاک شدن اطلاعات، مرتباً فایل پشتیبان بگیرید. فایل پشتیبان را در جای امن نگه دارید.</p><button class="btn" onclick="backup()">دریافت فایل پشتیبان</button><label>بازیابی از فایل پشتیبان JSON</label><input id="restoreFile" type="file" accept=".json,application/json"><button class="btn secondary" onclick="restore()">بازیابی اطلاعات</button></div>
+<div class="card"><h2>مدیریت داده‌ها</h2><button class="btn danger" onclick="clearAll()">حذف همه اطلاعات این برنامه</button><p class="hint">حذف اطلاعات برگشت‌پذیر نیست؛ قبل از آن پشتیبان بگیرید.</p></div>
+<div class="card hint">اطلاعات در حافظه مرورگر همین گوشی ذخیره می‌شود. با پاک کردن داده‌های مرورگر یا تعویض گوشی ممکن است اطلاعات از بین برود. این نسخه برای استفاده تک‌گوشی و آفلاین طراحی شده و حساب مشترک چندنفره یا کنترل واقعی برداشت بانکی نیست.</div>
+</section>
+</main>
+<script>
+const KEY='agri_accounting_v1';
+let db={farmers:[],charges:[],receipts:[],incomes:[],expenses:[],rates:{local:800000,local_nonresident:1500000,nonlocal_nonresident:3000000}};
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('fa-IR');
+const today=()=>new Date().toISOString().slice(0,10);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x}}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function farmer(id){return db.farmers.find(x=>x.id===id)}
+function charged(id){return db.charges.filter(x=>x.farmerId===id).reduce((a,x)=>a+x.amount,0)}
+function paid(id){return db.receipts.filter(x=>x.farmerId===id).reduce((a,x)=>a+x.amount,0)}
+function money(n){return fmt(Math.round(n))+' تومان'}
+function calc(area,type='local'){let rate=(db.rates||{local:800000,local_nonresident:1500000,nonlocal_nonresident:3000000})[type]??800000;return Math.ceil((Number(area)||0)*rate/10000)}
+function typeName(type){return ({local:'بومی',local_nonresident:'بومی غیرساکن',nonlocal_nonresident:'غیربومی غیرساکن'})[type]||'بومی'}
+function resetFarmer(){ $('farmerForm').reset();$('farmerId').value=''}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active')});
+$('fArea').addEventListener('input',()=>{$('rateHint').textContent='عوارض محاسبه‌شده برای گروه انتخاب‌شده: '+money(calc($('fArea').value,$('fType').value))});
+$('farmerForm').onsubmit=e=>{e.preventDefault();let id=$('farmerId').value||crypto.randomUUID();let old=farmer(id);let obj={id,name:$('fName').value.trim(),phone:$('fPhone').value,area:+$('fArea').value,type:$('fType').value,note:$('fNote').value};if(old)db.farmers=db.farmers.map(x=>x.id===id?obj:x);else db.farmers.push(obj);resetFarmer();save()};
+$('chargeFarmer').onchange=()=>{let f=farmer($('chargeFarmer').value);if(f)$('chargeAmount').value=calc(f.area,f.type)};
+$('chargeForm').onsubmit=e=>{e.preventDefault();db.charges.push({id:crypto.randomUUID(),farmerId:$('chargeFarmer').value,amount:+$('chargeAmount').value,date:$('chargeDate').value,ref:$('chargeRef').value});$('chargeForm').reset();$('chargeDate').value=today();save()};
+$('receiptForm').onsubmit=e=>{e.preventDefault();let id=$('receiptFarmer').value,amt=+$('receiptAmount').value;if(amt>charged(id)-paid(id)){alert('مبلغ دریافتی از مانده بدهی بیشتر است.');return}db.receipts.push({id:crypto.randomUUID(),farmerId:id,amount:amt,date:$('receiptDate').value,account:$('receiptAccount').value,ref:$('receiptRef').value});$('receiptForm').reset();$('receiptDate').value=today();save()};
+$('incomeForm').onsubmit=e=>{e.preventDefault();db.incomes=db.incomes||[];db.incomes.push({id:crypto.randomUUID(),desc:$('iDesc').value.trim(),amount:+$('iAmount').value,date:$('iDate').value,account:$('iAccount').value,ref:$('iRef').value,note:$('iNote').value});$('incomeForm').reset();$('iDate').value=today();save()};
+$('expenseForm').onsubmit=e=>{e.preventDefault();db.expenses.push({id:crypto.randomUUID(),desc:$('eDesc').value,category:$('eCategory').value,amount:+$('eAmount').value,date:$('eDate').value,account:$('eAccount').value,ref:$('eRef').value,approval:$('eApproval').value});$('expenseForm').reset();$('eDate').value=today();save()};
+function renderAll(){db.incomes=db.incomes||[];renderFarmers();renderSelects();renderReceipts();renderIncomes();renderExpenses();renderDashboard();$('rateLocal').value=db.rates?.local??800000;$('rateLocalNonresident').value=db.rates?.local_nonresident??1500000;$('rateNonlocalNonresident').value=db.rates?.nonlocal_nonresident??3000000;$('bankBal').textContent=money(balance('bank'));$('cashBal').textContent=money(balance('cash'))}
+function renderFarmers(){$('farmerRows').innerHTML=db.farmers.map(f=>`<tr><td>${esc(f.name)}<br><small>${esc(typeName(f.type))} — ${esc(f.phone||'')}</small></td><td>${fmt(f.area)}</td><td>${money(charged(f.id))}</td><td>${money(paid(f.id))}</td><td>${money(charged(f.id)-paid(f.id))}</td><td class="actions"><button class="btn small secondary" onclick="editFarmer('${f.id}')">ویرایش</button><button class="btn small danger" onclick="delFarmer('${f.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">کشاورزی ثبت نشده است.</td></tr>'}
+function renderSelects(){let opts='<option value="">انتخاب کنید</option>'+db.farmers.map(f=>`<option value="${f.id}">${esc(f.name)} — ${fmt(f.area)} متر</option>`).join('');$('chargeFarmer').innerHTML=opts;$('receiptFarmer').innerHTML=opts}
+function renderReceipts(){let a=[...db.charges.map(x=>({...x,type:'ثبت عوارض',account:'—',name:farmer(x.farmerId)?.name||'حذف‌شده'})),...db.receipts.map(x=>({...x,type:'وصول وجه',account:x.account==='bank'?'بانک':'صندوق',name:farmer(x.farmerId)?.name||'حذف‌شده'}))].sort((a,b)=>b.date.localeCompare(a.date));$('receiptRows').innerHTML=a.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${x.type}</td><td>${money(x.amount)}</td><td>${esc(x.account)} ${esc(x.ref||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">موردی ثبت نشده است.</td></tr>'}
+function renderIncomes(){$('incomeRows').innerHTML=(db.incomes||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${money(x.amount)}</td><td>${x.account==='bank'?'بانک':'صندوق'}</td><td>${esc(x.ref||'')}<br>${esc(x.note||'')}</td><td><button class="btn small danger" onclick="delIncome('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">درآمدی ثبت نشده است.</td></tr>'}
+function delIncome(id){if(confirm('این درآمد حذف شود؟')){db.incomes=(db.incomes||[]).filter(x=>x.id!==id);save()}}
+function renderExpenses(){$('expenseRows').innerHTML=db.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}<br>${esc(x.ref||'')}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${x.account==='bank'?'بانک':'صندوق'}</td><td><span class="badge ${x.approval==='pending'?'wait':''}">${x.approval==='pending'?'در انتظار تأیید':'تأیید شده'}</span>${x.approval==='pending'?`<button class="btn small" onclick="approve('${x.id}')">تأیید</button>`:''}</td><td><button class="btn small danger" onclick="delExpense('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">هزینه‌ای ثبت نشده است.</td></tr>'}
+function balance(acc){return db.receipts.filter(x=>x.account===acc).reduce((s,x)=>s+x.amount,0)+ (db.incomes||[]).filter(x=>x.account===acc).reduce((s,x)=>s+x.amount,0)-db.expenses.filter(x=>x.account===acc&&x.approval==='approved').reduce((s,x)=>s+x.amount,0)}
+function renderDashboard(){let income=db.charges.reduce((s,x)=>s+x.amount,0)+(db.incomes||[]).reduce((s,x)=>s+x.amount,0),rec=db.receipts.reduce((s,x)=>s+x.amount,0),exp=db.expenses.filter(x=>x.approval==='approved').reduce((s,x)=>s+x.amount,0),debt=db.farmers.reduce((s,f)=>s+charged(f.id)-paid(f.id),0);$('sIncome').textContent=money(income);$('sReceived').textContent=money(rec);$('sExpense').textContent=money(exp);$('sBalance').textContent=money(balance('bank')+balance('cash'));$('sDebt').textContent=money(debt);$('sFarmers').textContent=fmt(db.farmers.length);let ops=[...(db.incomes||[]).map(x=>({date:x.date,t:'درآمد: '+x.desc,a:x.amount})),...db.receipts.map(x=>({date:x.date,t:'دریافت از '+(farmer(x.farmerId)?.name||''),a:x.amount})),...db.expenses.map(x=>({date:x.date,t:'هزینه: '+x.desc,a:x.amount}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$('recent').innerHTML=ops.map(x=>`<p>${esc(x.date)} — ${esc(x.t)} — ${money(x.a)}</p>`).join('')||'هنوز عملیاتی ثبت نشده است.'}
+function editFarmer(id){let f=farmer(id);$('farmerId').value=id;$('fName').value=f.name;$('fPhone').value=f.phone;$('fArea').value=f.area;$('fType').value=f.type||'local';$('fNote').value=f.note;updateFarmerEstimate();document.querySelector('[data-page="farmers"]').click();window.scrollTo(0,0)}
+function delFarmer(id){if(db.charges.some(x=>x.farmerId===id)||db.receipts.some(x=>x.farmerId===id)){alert('برای این کشاورز سابقه مالی ثبت شده و حذف مجاز نیست.');return}if(confirm('کشاورز حذف شود؟')){db.farmers=db.farmers.filter(x=>x.id!==id);save()}}
+function approve(id){let x=db.expenses.find(x=>x.id===id);if(x&&confirm('هزینه تأیید شود؟')){x.approval='approved';save()}}
+function delExpense(id){if(confirm('این هزینه حذف شود؟')){db.expenses=db.expenses.filter(x=>x.id!==id);save()}}
+function saveRate(){let a=+$('rateLocal').value,b=+$('rateLocalNonresident').value,c=+$('rateNonlocalNonresident').value;if(a<0||b<0||c<0){alert('مقادیر نرخ معتبر نیست.');return}db.rates={local:a,local_nonresident:b,nonlocal_nonresident:c};save();alert('نرخ‌های سه گروه ذخیره شد.')}
+function renderReport(){let from=$('fromDate').value||'0000-01-01',to=$('toDate').value||'9999-12-31',inRange=x=>x.date>=from&&x.date<=to;let ch=db.charges.filter(inRange).reduce((s,x)=>s+x.amount,0),otherIncome=(db.incomes||[]).filter(inRange).reduce((s,x)=>s+x.amount,0),rc=db.receipts.filter(inRange).reduce((s,x)=>s+x.amount,0),ex=db.expenses.filter(x=>inRange(x)&&x.approval==='approved').reduce((s,x)=>s+x.amount,0);let pending=db.expenses.filter(x=>inRange(x)&&x.approval==='pending').reduce((s,x)=>s+x.amount,0);$('reportResult').innerHTML=`<p>بازه گزارش: ${esc(from)} تا ${esc(to)}</p><p>درآمد عوارض شناسایی‌شده: <b>${money(ch)}</b></p><p>سایر درآمدهای ثبت‌شده: <b>${money(otherIncome)}</b></p><p>جمع درآمد شناسایی‌شده: <b>${money(ch+otherIncome)}</b></p><p>وصولی: <b>${money(rc)}</b></p><p>هزینه تأییدشده: <b>${money(ex)}</b></p><p>هزینه در انتظار تأیید: <b>${money(pending)}</b></p><p>خالص جریان وجه در این بازه: <b>${money(rc-ex)}</b></p>`}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='پشتیبان-حسابداری-کشاورزی-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(){let file=$('restoreFile').files[0];if(!file){alert('ابتدا فایل پشتیبان را انتخاب کنید.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.farmers)||!Array.isArray(x.charges)||!Array.isArray(x.receipts)||!Array.isArray(x.expenses))throw 0;x.incomes=Array.isArray(x.incomes)?x.incomes:[];if(confirm('اطلاعات فعلی با اطلاعات فایل جایگزین شود؟')){db=x;save();alert('بازیابی انجام شد.')}}catch(e){alert('فایل پشتیبان معتبر نیست.')}};r.readAsText(file)}
+function clearAll(){if(confirm('همه اطلاعات پاک شود؟'))if(confirm('برای تأیید نهایی، حذف دائمی را قبول می‌کنید؟')){localStorage.removeItem(KEY);db={farmers:[],charges:[],receipts:[],incomes:[],expenses:[],rates:{local:800000,local_nonresident:1500000,nonlocal_nonresident:3000000}};save()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+load();
+if(!db.rates){db.rates={local:db.rateAmount??800000,local_nonresident:1500000,nonlocal_nonresident:3000000};delete db.rateArea;delete db.rateAmount}
+db.farmers.forEach(f=>{if(!f.type)f.type='local'});
+['chargeDate','receiptDate','iDate','eDate'].forEach(id=>$(id).value=today());renderAll();
+</script></body></html>
